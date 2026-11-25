@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Service\ProductsService;
 use App\Service\TeamService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -9,10 +10,12 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class PageController extends AbstractController
 {
+    private ProductsService $productsService;
     private TeamService $teamService;
 
-    public function __construct(TeamService $teamService)
+    public function __construct(ProductsService $productsService, TeamService $teamService)
     {
+        $this->productsService = $productsService;
         $this->teamService = $teamService;
     }
 
@@ -20,9 +23,11 @@ class PageController extends AbstractController
     public function index(): Response
     {
         $team = $this->teamService->getTeam();
+        $products = $this->productsService->getProducts();
 
         return $this->render('page/index.html.twig', [
             'team' => $team,
+            'products' => $products,
         ]);
     }
 
@@ -45,7 +50,11 @@ class PageController extends AbstractController
     #[Route('/product', name: 'product')]
     public function product(): Response
     {
-        return $this->render('page/product.html.twig', []);
+        $products = $this->productsService->getProducts();
+
+        return $this->render('product/product.html.twig', [
+            'products' => $products,
+        ]);
     }
 
     #[Route('/price', name: 'price')]
@@ -73,13 +82,13 @@ class PageController extends AbstractController
     #[Route('/blog', name: 'blog')]
     public function blog(): Response
     {
-        return $this->render('page/blog.html.twig', []);
+        return $this->render('blog/blog.html.twig', []);
     }
 
     #[Route('/detail', name: 'detail')]
     public function detail(): Response
     {
-        return $this->render('page/detail.html.twig', []);
+        return $this->render('blog/detail.html.twig', []);
     }
 
     #[Route('/contact', name: 'contact')]
