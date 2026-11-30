@@ -48,8 +48,8 @@
 
         // Hemos añadido el atributo `data-id` para poder saber que producto añadir
         const id = $(this).attr('data-id');
-        // Esta es la ruta a la api para añadir al carro
-        const href = `/api/productos/cart/add/${id}`;
+        // Esta es la ruta para añadir al carro
+        const href = `/cart/add/${id}`;
         fetch(href, { method: 'POST' })
           .then(response => {
             if (!response.ok) {
@@ -63,23 +63,52 @@
               $("#totalItems").text(`(${cartData.totalItems})`);
             }
 
-            // Buscamos el producto añadido dentro de los items del carro
-            const items = Array.isArray(cartData.items) ? cartData.items : [];
-            const currentItem = items.find(item => Number(item.id) === Number(id)) || items[items.length - 1];
-
-            if (currentItem) {
-              // Sustituimos los datos de la modal del carro con el producto
-              $(cartModal).find("#data-container img").attr("src", "/img/" + currentItem.photo);
-              $(cartModal).find("#data-container .name").text(currentItem.name);
-              $(cartModal).find("#data-container #quantity").val(currentItem.quantity ?? 1);
-              $(cartModal).find("#data-container .update").attr("data-id", currentItem.id);
-            }
+            // Sustituimos los datos de la modal del carro con el producto
+            const productId = cartData.id ?? id;
+            $(cartModal).find("#data-container img").attr("src", "/img/" + cartData.photo);
+            $(cartModal).find("#data-container .name").text(cartData.name);
+            $(cartModal).find("#data-container #quantity").val(cartData.quantity ?? 1);
+            $(cartModal).find("#data-container .update").attr("data-id", productId);
 
             // Mostrar la ventana
             cartModal.modal('show');
           })
           .catch(error => {
             console.error('Error al añadir el producto al carro:', error);
+          });
+    });
+
+    // Evento click en el botón `update` dentro de la ventana del carro
+    $(cartModal).on("click", ".update", function(event) {
+        event.preventDefault();
+
+        const id = $(this).attr("data-id");
+        const quantity = parseInt($(cartModal).find("#quantity").val(), 10);
+
+        fetch("/cart/products/update", {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify({ id: Number(id), quantity: quantity })
+        })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error(`Error HTTP: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then(data => {
+            if (typeof data.totalItems !== 'undefined') {
+              $("#totalItems").text(`(${data.totalItems})`);
+            }
+            if (typeof data.quantity !== 'undefined') {
+              $(cartModal).find("#quantity").val(data.quantity);
+            }
+          })
+          .catch(error => {
+            console.error('Error al actualizar el carro:', error);
           });
     });
 

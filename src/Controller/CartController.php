@@ -63,6 +63,32 @@ class CartController extends AbstractController
         ]);
     }
 
+    #[Route('/products/update', name: 'cart_update', methods: ['PATCH'])]
+    public function cart_update(Request $request): JsonResponse
+    {
+        $payload = json_decode($request->getContent(), true);
+        if (!is_array($payload)) {
+            $payload = [];
+        }
+
+        $id = (int) ($payload['id'] ?? $request->request->get('id') ?? $request->query->get('id') ?? 0);
+        $quantity = (int) ($payload['quantity'] ?? $request->request->get('quantity') ?? $request->query->get('quantity') ?? 1);
+
+        $product = $this->productsService->getProduct($id);
+
+        if (!$product) {
+            return new JsonResponse(['error' => 'Product not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        $this->cart->update($id, $quantity);
+
+        $data = $this->productsService->toCartItem($product);
+        $data['quantity'] = $quantity;
+        $data['totalItems'] = array_sum($this->cart->getCart());
+
+        return new JsonResponse($data, Response::HTTP_OK);
+    }
+
     #[Route('/{id}', name: 'cart_get', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function cart_get(Request $request, int $id): JsonResponse
     {
