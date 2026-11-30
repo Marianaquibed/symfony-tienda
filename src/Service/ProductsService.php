@@ -8,10 +8,12 @@ use App\Repository\ProductRepository;
 class ProductsService
 {
     private ProductRepository $repository;
+    private CartService $cart;
 
-    public function __construct(ProductRepository $repository)
+    public function __construct(ProductRepository $repository, CartService $cart)
     {
         $this->repository = $repository;
+        $this->cart = $cart;
     }
 
     public function getProducts(): array
@@ -32,5 +34,14 @@ class ProductsService
             'price' => $product->getPrice(),
             'photo' => $product->getPhoto(),
         ];
+    }
+
+    public function toCartItem(Product $product): array
+    {
+        $item = $this->toArray($product);
+        // Por defecto es 0
+        $item['quantity'] = $this->cart->getCart()[$product->getId()] ?? 0;
+
+        return $item;
     }
 }
