@@ -24,6 +24,11 @@ class CartService
         return $this->getSession()->get(self::KEY, []);
     }
 
+    public function totalItems(): int
+    {
+        return (int) array_sum($this->getCart());
+    }
+
     public function add(int $id, int $quantity = 1): void
     {
         $cart = $this->getCart();

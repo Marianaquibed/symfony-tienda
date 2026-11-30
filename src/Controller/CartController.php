@@ -84,7 +84,7 @@ class CartController extends AbstractController
 
         $data = $this->productsService->toCartItem($product);
         $data['quantity'] = $quantity;
-        $data['totalItems'] = array_sum($this->cart->getCart());
+        $data['totalItems'] = $this->cart->totalItems();
 
         return new JsonResponse($data, Response::HTTP_OK);
     }
@@ -120,7 +120,7 @@ class CartController extends AbstractController
         return new JsonResponse([
             'id' => $productId,
             'totalCart' => $totalCart,
-            'totalItems' => array_sum($cartItems),
+            'totalItems' => $this->cart->totalItems(),
         ], Response::HTTP_OK);
     }
 
@@ -134,7 +134,7 @@ class CartController extends AbstractController
         }
 
         $data = $this->productsService->toCartItem($product);
-        $data['totalItems'] = array_sum($this->cart->getCart());
+        $data['totalItems'] = $this->cart->totalItems();
 
         return new JsonResponse($data, Response::HTTP_OK);
     }
@@ -151,7 +151,7 @@ class CartController extends AbstractController
         $this->cart->add($id, 1);
 
         $data = $this->productsService->toCartItem($product);
-        $data['totalItems'] = array_sum($this->cart->getCart());
+        $data['totalItems'] = $this->cart->totalItems();
 
         return $this->json($data, Response::HTTP_CREATED, [
             'Location' => $this->generateUrl('cart_get', ['id' => $id]),
