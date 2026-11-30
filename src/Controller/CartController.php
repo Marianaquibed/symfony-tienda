@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\ProductRepository;
 use App\Service\CartService;
 use App\Service\ProductsService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,11 +16,51 @@ class CartController extends AbstractController
 {
     private ProductsService $productsService;
     private CartService $cart;
+    private ProductRepository $repository;
 
-    public function __construct(ProductsService $productsService, CartService $cart)
-    {
+    public function __construct(
+        ProductsService $productsService,
+        CartService $cart,
+        ProductRepository $repository
+    ) {
         $this->productsService = $productsService;
         $this->cart = $cart;
+        $this->repository = $repository;
+    }
+
+    #[Route('/', name: 'app_cart', methods: ['GET'])]
+    public function index(): Response
+    {
+        $products = $this->repository->getFromCart($this->cart);
+        $cartItems = $this->cart->getCart();
+
+        // Hay que añadir la cantidad de cada producto
+        $items = [];
+        $totalCart = 0;
+
+        foreach ($products as $product) {
+            $id = $product->getId();
+            $quantity = $cartItems[$id] ?? 0;
+
+            $item = [
+                'id' => $id,
+                'name' => $product->getName(),
+                'price' => $product->getPrice(),
+                'photo' => $product->getPhoto(),
+                'quantity' => $quantity,
+            ];
+
+            // Actualizar el total
+            $totalCart += $item['quantity'] * $item['price'];
+
+            // Añadir
+            $items[] = $item;
+        }
+
+        return $this->render('cart/index.html.twig', [
+            'items' => $items,
+            'totalCart' => $totalCart,
+        ]);
     }
 
     #[Route('/{id}', name: 'cart_get', methods: ['GET'], requirements: ['id' => '\d+'])]

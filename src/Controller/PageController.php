@@ -96,10 +96,4 @@ class PageController extends AbstractController
     {
         return $this->render('page/contact.html.twig', []);
     }
-
-    #[Route('/cart', name: 'app_cart', methods: ['GET'])]
-    public function cart(): Response
-    {
-        return $this->render('product/_cartProduct.html.twig');
-    }
 }
