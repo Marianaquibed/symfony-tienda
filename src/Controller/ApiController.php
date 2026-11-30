@@ -39,11 +39,16 @@ class ApiController extends AbstractController
         $product = $this->productsService->getProduct($id);
 
         if (!$product) {
-            return $this->json(['error' => 'Producto no encontrado'], Response::HTTP_NOT_FOUND);
+            return new JsonResponse(['error' => 'Producto no encontrado'], Response::HTTP_NOT_FOUND);
         }
 
-        $cartData = $cartService->addProduct($id);
+        $cartService->add($id);
 
-        return $this->json($cartData);
+        $cart = $cartService->getCart();
+        $data = $this->productsService->toArray($product);
+        $data['quantity'] = $cart[$id] ?? 1;
+        $data['totalItems'] = array_sum($cart);
+
+        return new JsonResponse($data, Response::HTTP_OK);
     }
 }
