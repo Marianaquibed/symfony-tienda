@@ -89,6 +89,41 @@ class CartController extends AbstractController
         return new JsonResponse($data, Response::HTTP_OK);
     }
 
+    #[Route('/delete', name: 'cart_delete', methods: ['DELETE'])]
+    #[Route('/delete/{id}', name: 'cart_delete_id', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function cart_delete(Request $request, ?int $id = null): JsonResponse
+    {
+        $payload = json_decode($request->getContent(), true);
+        if (!is_array($payload)) {
+            $payload = [];
+        }
+
+        $productId = (int) ($id ?? $payload['id'] ?? $request->request->get('id') ?? $request->query->get('id') ?? 0);
+
+        $product = $this->productsService->getProduct($productId);
+
+        if (!$product) {
+            return new JsonResponse(['error' => 'Product not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        $this->cart->delete($productId);
+
+        $products = $this->repository->getFromCart($this->cart);
+        $cartItems = $this->cart->getCart();
+        $totalCart = 0;
+
+        foreach ($products as $p) {
+            $pId = $p->getId();
+            $totalCart += ($cartItems[$pId] ?? 0) * $p->getPrice();
+        }
+
+        return new JsonResponse([
+            'id' => $productId,
+            'totalCart' => $totalCart,
+            'totalItems' => array_sum($cartItems),
+        ], Response::HTTP_OK);
+    }
+
     #[Route('/{id}', name: 'cart_get', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function cart_get(Request $request, int $id): JsonResponse
     {

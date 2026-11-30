@@ -45,4 +45,15 @@ class CartService
 
         $this->getSession()->set(self::KEY, $cart);
     }
+
+    public function delete(int $id): void
+    {
+        $cart = $this->getCart();
+
+        if (array_key_exists($id, $cart)) {
+            unset($cart[$id]);
+        }
+
+        $this->getSession()->set(self::KEY, $cart);
+    }
 }

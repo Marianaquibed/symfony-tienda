@@ -112,6 +112,48 @@
           });
     });
 
+    // Evento click en el botón `Remove from cart` dentro de la vista del carro
+    $(document).on("click", ".remove-item", function(event) {
+        event.preventDefault();
+
+        const id = $(this).attr("data-id");
+
+        fetch("/cart/delete", {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify({ id: Number(id) })
+        })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error(`Error HTTP: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then(data => {
+            $(`#item-${id}`).hide('slow', function(){
+                $(`#item-${id}`).remove();
+            });
+
+            if (typeof data.totalCart !== 'undefined') {
+              const formattedTotal = Number(data.totalCart).toLocaleString('es-ES', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              });
+              $("#totalCart").text(`Total ${formattedTotal} €`);
+            }
+
+            if (typeof data.totalItems !== 'undefined') {
+              $("#totalItems").text(`(${data.totalItems})`);
+            }
+          })
+          .catch(error => {
+            console.error('Error al eliminar el producto del carro:', error);
+          });
+    });
+
     // La ventana tiene un botón con la clase `closeCart` que haremos que esconda la modal
     $(".closeCart").click(function (e) {
       cartModal.modal('hide');
