@@ -2,9 +2,11 @@
 
 namespace App\Controller;
 
+use App\Service\CartService;
 use App\Service\ProductsService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route(path: '/api/productos')]
@@ -29,5 +31,19 @@ class ApiController extends AbstractController
         $data = $this->productsService->toArray($product);
 
         return new JsonResponse($data, JsonResponse::HTTP_OK);
+    }
+
+    #[Route('/cart/add/{id}', name: 'api_cart_add', methods: ['POST', 'GET'])]
+    public function addToCart(int $id, CartService $cartService): JsonResponse
+    {
+        $product = $this->productsService->getProduct($id);
+
+        if (!$product) {
+            return $this->json(['error' => 'Producto no encontrado'], Response::HTTP_NOT_FOUND);
+        }
+
+        $cartData = $cartService->addProduct($id);
+
+        return $this->json($cartData);
     }
 }
