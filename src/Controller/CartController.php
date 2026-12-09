@@ -139,8 +139,7 @@ class CartController extends AbstractController
         return new JsonResponse($data, Response::HTTP_OK);
     }
 
-    #[Route('/add/{id}', name: 'cart_add', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
-    public function cart_add(int $id, Request $request): JsonResponse
+    #[Route('/add/{id}', name: 'cart_add', methods: ['POST'], requirements: ['id' => '\d+'])]    public function cart_add(int $id, Request $request): JsonResponse
     {
         $product = $this->productsService->getProduct($id);
 

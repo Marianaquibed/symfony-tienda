@@ -15,10 +15,13 @@
                 <a href="{{ path('app_cart') }}" class="nav-item nav-link {{ (app.request.attributes.get('_route') == 'app_cart') ? 'active' : '' }}">
                     <i class="bi bi-cart"></i> Cart <span id="totalItems">({{ cart.totalItems() }})</span></a>                
                 {% if app.user %}
-                <a href="#" class="nav-item nav-link">{{ app.user.email }} - Logout</a>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('admin') }}" class="nav-item nav-link">Admin</a>
+                    {% endif %}
+                    <a href="{{ path('app_logout') }}" class="nav-item nav-link">{{ app.user.email }} - Logout</a>
                 {% else %}
-                <a href="#" class="nav-item nav-link {{ (app.request.attributes.get('_route') == 'app_login') ? 'active' : '' }}">Login</a>
-                <a href="#" class="nav-item nav-link {{ (app.request.attributes.get('_route') == 'app_register') ? 'active' : '' }}">Register</a>
+                    <a href="{{ path('app_login') }}" class="nav-item nav-link {{ (app.request.attributes.get('_route') == 'app_login') ? 'active' : '' }}">Login</a>
+                    <a href="{{ path('app_register') }}" class="nav-item nav-link {{ (app.request.attributes.get('_route') == 'app_register') ? 'active' : '' }}">Register</a>
                 {% endif %}
 
                 <div class="nav-item dropdown">

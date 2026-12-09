@@ -19,39 +19,16 @@ class ProductRepository extends ServiceEntityRepository
 
     public function getFromCart(CartService $cart): array
     {
-        if (empty($cart->getCart())) {
+        $ids = array_keys($cart->getCart());
+
+        if (empty($ids)) {
             return [];
         }
-        $ids = implode(',', array_keys($cart->getCart()));
 
         return $this->createQueryBuilder('p')
-            ->andWhere("p.id in ($ids)")
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('ids', $ids)
             ->getQuery()
             ->getResult();
     }
-
-    //    /**
-    //     * @return Product[] Returns an array of Product objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('p')
-    //            ->andWhere('p.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('p.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?Product
-    //    {
-    //        return $this->createQueryBuilder('p')
-    //            ->andWhere('p.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
 }

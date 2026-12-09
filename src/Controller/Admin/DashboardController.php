@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Product;
 use App\Entity\Team;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
@@ -31,6 +32,7 @@ class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
-        yield MenuItem::linkToUrl('Team', 'fas fa-list', '/admin?crudAction=index&crudControllerFqcn=' . urlencode(TeamCrudController::class));
+        yield MenuItem::linkToCrud('Team', 'fas fa-list', Team::class);
+        yield MenuItem::linkToCrud('Products', 'fas fa-box', Product::class);
     }
 }

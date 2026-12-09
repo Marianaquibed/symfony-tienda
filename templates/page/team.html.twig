@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
 {% block title %}Team{% endblock %}
 {% block body %}
-{{ render(controller('App\\Controller\\PageController::teamTemplate')) }}
+{{ include('partials/_team.html.twig') }}
 {% endblock %}
